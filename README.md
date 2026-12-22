@@ -23,6 +23,34 @@ Dört imajda da [Go servisi](main.go) `GET /health` isteğine HTTP 200 ve `ok` y
 
 22 Aralık 2026 taramalarında Trivy 0.77.0 ve Grype 0.124.0 kullanıldı. Toplamlar Trivy için `Results[].Vulnerabilities[]`, Grype için `matches[]` kayıtlarını sayar. Bir açık farklı paketlerde veya dosyalarda tekrar edebilir. İki aracın önem dereceleri farklılaşabilir. Örneğin A2’deki zlib bulgusu CVE-2026-4738 için Trivy Medium, Grype Critical bildirdi. İki araç da Alpine 3.21.10 için destek sonu nedeniyle tespitlerin eksik kalabileceği uyarısını verdi.
 
+## Trivy ve Grype ne ölçüde aynı sonuçları verdi?
+
+Jaccard benzerliği, iki aracın ortak bildirdiği benzersiz CVE sayısının birleşimdeki benzersiz CVE sayısına oranıdır. Önem uyumu ise yalnızca ortak CVE’lerde, iki aracın aynı önem etiketlerini verdiği kayıtların oranıdır.
+
+| İmaj | Ortak / Birleşim | Jaccard | Aynı önem / Ortak | Önem uyumu |
+|---|---:|---:|---:|---:|
+| U1 | 90/99 | %90,91 | 87/90 | %96,67 |
+| U2 | 55/68 | %80,88 | 54/55 | %98,18 |
+| A2 | 3/8 | %37,50 | 1/3 | %33,33 |
+| D2 | 1/5 | %20,00 | 0/1 | %0,00 |
+
+| CVE kümelerinin benzerliği | Ortak CVE’lerde önem uyumu |
+|:---:|:---:|
+| ![Jaccard benzerliği](figures/jaccard.png) | ![Önem derecesi uyumu](figures/onem-uyumu.png) |
+| [Vektörel PDF](figures/jaccard.pdf) | [Vektörel PDF](figures/onem-uyumu.pdf) |
+
+[jaccard.py](jaccard.py) aynı CVE’nin paket ve dosya tekrarlarını tekilleştirir. Grype’ın GO kimliği için `relatedVulnerabilities` alanında yalnızca bir farklı CVE varsa o kimliği kullanır. Bu nedenle sonuçlar, ölçüm betiğinin yalnızca birincil kimliklerden hesapladığı `unique_cves` değerlerinden farklı olabilir.
+
+D2’de Grype’ın `GO-2026-7052` kaydı Trivy’nin `CVE-2026-97047` kaydıyla eşleşti. Bu tek ortak bulguya Trivy Medium, Grype High verdi. Dört Debian DLA duyurusu CVE hesabının dışında kaldı. A2 ve D2’de ortak CVE sayıları düşük olduğundan tek bir kayıt bile oranı büyük ölçüde değiştirir.
+
+[Ayrıntılı karşılaştırma raporunu](reports/BIM525-Jaccard.html) indirip tarayıcıda açın. Aynı raporu Python 3.10 veya üstüyle depo kökünde yeniden oluşturmak için aşağıdaki komutu kullanın.
+
+```bash
+python jaccard.py reports karsilastirma.html
+```
+
+Yeni taramalar için ilk argüman olarak sekiz JSON dosyasının bulunduğu çalışma klasörünü verin.
+
 ## Deneyi tekrarlama
 
 Docker BuildKit ve Linux konteynerleri etkin olmalıdır. Bash komutlarını depo kökünde çalıştırın. Hedef `linux/amd64`, Go sürümü 1.26.11 ve derleme ayarı `CGO_ENABLED=0` olarak seçildi. U1’in özgün Dockerfile’ında Ubuntu etiketi kullanıldığı için aşağıda derleme sırasında aynı digest sabitlenir.
