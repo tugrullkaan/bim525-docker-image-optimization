@@ -1,0 +1,31 @@
+ARG BASE_IMAGE=ubuntu:24.04
+
+FROM ${BASE_IMAGE} AS builder
+
+ARG GO_VERSION=1.26.0
+ENV PATH="/usr/local/go/bin:${PATH}"
+
+RUN --mount=type=secret,id=download_ca \
+    apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+    && ARCH="$(dpkg --print-architecture)" \
+    && if [ -f /run/secrets/download_ca ]; then export CURL_CA_BUNDLE=/run/secrets/download_ca; fi \
+    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o /tmp/go.tar.gz \
+    && tar -C /usr/local -xzf /tmp/go.tar.gz \
+    && rm -f /tmp/go.tar.gz \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY main.go .
+
+RUN CGO_ENABLED=0 go build -o /app/server main.go
+
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+COPY --from=builder /app/server /app/server
+
+EXPOSE 8080
+CMD ["/app/server"]

@@ -1,0 +1,11 @@
+2026-11-22 | U2 | Ubuntu çok aşamalı derleme
+Etiket: bim525/u2:go1.26.11
+Platform: linux/amd64
+BASE_IMAGE=ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+GO_VERSION=1.26.11
+Docker image inspect .Id: sha256:1cf7f8a19fe8791276bd80b2ac0889ed21e1f2cc4e77dd0c79bf751c52e39589
+Docker image inspect .Size (bayt): 130496551
+/app/server SHA-256: de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+Varsayılan CMD ile GET /health: HTTP 200, gövde ok
+U1 kontrol ölçümü (.Size, bayt): 605783247
+Derleme adımları U1 ile paylaşılan BuildKit önbelleğinden alındı.

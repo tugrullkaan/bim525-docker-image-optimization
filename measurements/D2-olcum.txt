@@ -1,0 +1,21 @@
+D2 | go-app:d2 | linux/amd64 | CGO_ENABLED=0
+BUILDER_IMAGE=ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+RUNTIME_IMAGE=gcr.io/distroless/static-debian12@sha256:d75cdd72874d4790092fcb1b058493ecf6bb5bf2b2b897045b00ff01d91843f2
+GO_VERSION=1.26.11
+A2 ile ortak derleme aşaması BuildKit önbelleğinden alındı.
+
+Proje klasöründen kullanılan komut
+docker build --platform linux/amd64 --secret id=download_ca,src=work/download-ca.pem --build-arg BUILDER_IMAGE=ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 --build-arg GO_VERSION=1.26.11 --progress plain -t go-app:d2 -f outputs/Dockerfile.d2 outputs
+download_ca yerel sertifika paketi gerektiren ortamlar için isteğe bağlıdır.
+
+docker image inspect | .Size (bayt) | .Id
+go-app:u1 605783247 sha256:f83c10a636d7cea4f4f89ff1d5e21dcb9bedf3848dc430629fb3b0b19edc3059
+go-app:u2 130496551 sha256:1cf7f8a19fe8791276bd80b2ac0889ed21e1f2cc4e77dd0c79bf751c52e39589
+go-app:a2 25136174 sha256:5182a9bff319a4b2343ec0703ca59b711e7141c4644c9d0e1489bcd1b2b537fa
+go-app:d2 19223764 sha256:7bb2f6317e3c7a0f1c01f338f19404c4e612852e5a5d4cd6bfc9a5ff295eeb2f
+
+GET /health | gövde | /app/server SHA-256 (docker cp ve Get-FileHash)
+U1 200 ok de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+U2 200 ok de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+A2 200 ok de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+D2 200 ok de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8

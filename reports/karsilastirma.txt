@@ -1,0 +1,19 @@
+İmaj | Araç | Critical | High | Medium | Low | Negligible | Unknown | Toplam | Benzersiz kimlik
+U1 | Trivy | 0 | 48 | 209 | 7 | 0 | 0 | 264 | 91
+U1 | Grype | 0 | 10 | 214 | 11 | 2 | 0 | 237 | 103
+U2 | Trivy | 0 | 8 | 84 | 5 | 0 | 0 | 97 | 60
+U2 | Grype | 0 | 5 | 97 | 7 | 2 | 0 | 111 | 63
+A2 | Trivy | 0 | 7 | 2 | 0 | 0 | 0 | 9 | 7
+A2 | Grype | 1 | 4 | 3 | 0 | 0 | 0 | 8 | 4
+D2 | Trivy | 0 | 4 | 1 | 0 | 0 | 4 | 9 | 9
+D2 | Grype | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 1
+
+22 Aralık 2026 | linux/amd64 | Yerel go-app imajları
+U1 Ubuntu tek aşamalı, U2 Ubuntu çok aşamalı, A2 Alpine, D2 Distroless Static Debian 12.
+Her imajın aynı docker save arşivi iki tarayıcıya çevrimdışı verildi. Her çiftin imageID alanları eşleşti.
+Trivy 0.77.0 | DB v2 güncelleme 2026-12-22 13:16:59 UTC | image --scanners vuln --offline-scan --skip-db-update
+Grype 0.124.0 | DB v6.1.11 oluşturma 2026-12-22 06:20:55 UTC | docker-archive | GRYPE_DB_AUTO_UPDATE=false
+Trivy için Results[].Vulnerabilities[], Grype için matches[] satırları sayıldı. Aynı kimlik birden fazla paket veya dosyada sayılabilir.
+Benzersiz kimlik sayısı her raporda ayrı hesaplandı. CVE, GO ve diğer kimlikler arasında eşleştirme yapılmadı.
+Trivy Negligible kategorisini kullanmıyor. Bu sütundaki sıfır, ilgili etikette kayıt bulunmadığını gösterir.
+Her iki araç da Alpine 3.21.10 için destek sonu ve eksik tespit uyarısı verdi.

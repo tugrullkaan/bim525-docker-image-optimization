@@ -1,0 +1,11 @@
+2026-11-22 | U1 | Ubuntu tek aşamalı derleme
+Etiket: bim525/u1:go1.26.11
+Platform: linux/amd64
+Ubuntu 24.04 taban digest: sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+Derleme argümanı: GO_VERSION=1.26.11
+Go sürüm çıktısı: go version go1.26.11 linux/amd64
+Docker image inspect .Id: sha256:f83c10a636d7cea4f4f89ff1d5e21dcb9bedf3848dc430629fb3b0b19edc3059
+Docker image inspect .Size (bayt): 605783247
+/app/server SHA-256: de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+Varsayılan CMD ile GET /health: HTTP 200, gövde ok
+Bu ortamda TLS doğrulaması için download_ca adlı geçici BuildKit secret kullanıldı.

@@ -1,0 +1,32 @@
+22 Aralık 2026 | A2 | linux/amd64 | CGO_ENABLED=0
+BUILDER_IMAGE=ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+RUNTIME_IMAGE=alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+GO_VERSION=1.26.11
+BuildKit derleme önbelleği kullanıldı. download_ca isteğe bağlı sertifika desteğidir.
+
+docker image inspect | .Size (bayt) | .Id
+go-app:u1 605783247 sha256:f83c10a636d7cea4f4f89ff1d5e21dcb9bedf3848dc430629fb3b0b19edc3059
+go-app:u2 130496551 sha256:1cf7f8a19fe8791276bd80b2ac0889ed21e1f2cc4e77dd0c79bf751c52e39589
+go-app:a2 25136174 sha256:5182a9bff319a4b2343ec0703ca59b711e7141c4644c9d0e1489bcd1b2b537fa
+
+sha256sum /app/server
+U1 de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+U2 de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+A2 de886f1f60ceea0c18d8e4c0de37aff7df3af76fb577f7da104370acec91bcf8
+A2 ELF64 program başlıkları: 6, 4, 1, 1, 1, 1685382481. PT_INTERP ve PT_DYNAMIC yok.
+
+GET http://127.0.0.1:8080/health
+HTTP/1.1 200 OK
+Date: Tue, 22 Dec 2026 19:12:09 GMT
+Content-Length: 3
+Content-Type: text/plain; charset=utf-8
+
+ok
+
+docker history go-app:a2 | işlem ve boyut
+CMD ["/app/server"]                             0B
+EXPOSE 8080/tcp                                 0B
+COPY /app/server /app/server # buildkit         8.38MB
+WORKDIR /app                                    8.19kB
+CMD ["/bin/sh"]                                 0B
+ADD alpine-minirootfs-3.21.10-x86_64.tar.gz …   8.46MB
