@@ -60,17 +60,27 @@ done
 
 Yerel boyutu MiB cinsine çevirmek için bayt değerini 1.048.576’ya bölün.
 
-### Tarama
+### Dört imajı tek komutla ölçme
 
-Trivy ve Grype komut satırı araçlarını kurun. Her aracın veritabanını bir kez güncelleyin. Yeni raporlar `rerun/` altına yazılır.
+[measure.py](measure.py) Python 3.10+ ve Linux konteynerleri çalıştırabilen Docker gerektirir. Önce yukarıdaki dört imajı oluşturun. Depo kökünde çalıştırın.
 
 ```bash
-mkdir -p rerun
-trivy image --download-db-only
-grype db update
-for tag in u1 u2 a2 d2; do
-  docker save -o "rerun/$tag.tar" "go-app:$tag"
-  trivy image --input "rerun/$tag.tar" --skip-db-update --offline-scan --scanners vuln --format json --output "rerun/trivy-$tag.json"
-  GRYPE_DB_AUTO_UPDATE=false GRYPE_CHECK_FOR_APP_UPDATE=false grype "docker-archive:rerun/$tag.tar" -o json --file "rerun/grype-$tag.json"
-done
+python measure.py
 ```
+
+İlk çalıştırma, digest ile sabitlenmiş tarayıcıları ve arşiv kopyalama yardımcısını indirir. Trivy ve Grype kendi veritabanlarını birer kez günceller. Veritabanları için birkaç GB boş alan gerekir. Aynı veritabanlarını kullanarak tekrarlamak için aşağıdaki komutu çalıştırın.
+
+```bash
+python measure.py --offline
+```
+
+Varsayılan Docker birimleri `bim525-trivy-cache` ve `bim525-grype-cache` olarak adlandırılır. Hazır önbellekler için `--trivy-cache` ve `--grype-cache` seçeneklerine birim adı veya mutlak dizin yolu verilebilir. Aynı önbellekleri kullanan iki ölçümü eşzamanlı başlatmayın. Çevrimdışı çalıştırmada tarayıcıların veritabanı geçerlilik kuralları uygulanır.
+
+#### Ölçüm kontrolleri
+
+1. **Boyut.** `docker image inspect` ile alınan `.Size` bayt cinsindendir. MB için 1.000.000, MiB için 1.048.576 kullanılır. Her imajın son katman geçmişi `*-layers.jsonl` dosyasında tutulur. Çok aşamalı bir imajın geçmişi yalnız son aşamaya taşınan katmanları gösterir.
+2. **Tarama girdisi.** Her etiket bir kez `docker save` ile dışa aktarılır. Geçici Docker birimindeki kopyanın SHA-256 özeti kontrol edilir. İki tarayıcı aynı salt okunur arşivi ağ erişimi kapalı olarak okur. Her iki rapordaki imaj yapılandırma kimlikleri eşleşmelidir.
+3. **Sayım.** `findings` ham kayıt sayısıdır. `unique_ids` aynı rapordaki farklı birincil kimlikleri, `unique_cves` ise birincil kimliği CVE biçiminde olan farklı kayıt kimliklerini sayar. GO ve GHSA kayıtlarının diğer adları CVE’ye çevrilmez. Önem sütunları ham kayıt sayılarıdır. Trivy için Negligible sütunundaki 0, bu kategorinin kullanılmadığını gösterir.
+4. **Zaman ve sürüm.** Dört imaj aynı UTC gününde taranır. Her araç için veritabanı bilgileri çalışma boyunca karşılaştırılır. Tarih veya veritabanı değişirse ölçüm durur. Yeni veritabanlarıyla elde edilen sayılar 22 Aralık 2026 kayıtlarından farklı olabilir.
+
+Her çalıştırma `rerun/<UTC-zamanı>/` altında dört TAR, dört katman dökümü, sekiz JSON raporu ve sekiz tarayıcı günlüğü üretir. `run.json` zaman damgalarını, sürümleri, imaj kimliklerini ve arşiv özetlerini içerir. Başarıyla tamamlanan çalışmanın son çıktısı sekiz satırlık `summary.csv` dosyasıdır. Hata durumunda ilgili `.log` dosyasını inceleyin. Yeni ölçümler Git dışında tutulur.
