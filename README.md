@@ -68,6 +68,21 @@ Grype’ın U1, U2 ve D2 günlükleri sıfır bayttır. Bu üç dosya özgün h�
 
 CSV’deki `unique_cves` yalnızca birincil CVE kimliklerini sayar. Jaccard hesabında tek bir CVE’ye karşılık gelen GO kimlikleri de eşleştirilir. Örneğin D2 için Grype satırında bir bulgu ve sıfır birincil CVE vardır. Eşleştirme sonrasında bir ortak CVE elde edilir.
 
+### Yerel imaj ve TAR arşiv boyutları
+
+[Tablo VI için ölçüm verileri](measurements/repeat-20261222T213139784067Z/TAR-olcumleri.csv) · [Tekrar ölçümünün özeti](measurements/repeat-20261222T213139784067Z/summary.csv)
+
+| İmaj | Yerel boyut (MiB) | TAR (bayt) | TAR (MiB) | Gzip katmanı |
+|---|---:|---:|---:|---:|
+| U1 | 577,72 | 126.561.280 | 120,70 | 5 |
+| U2 | 124,45 | 34.472.960 | 32,88 | 3 |
+| A2 | 23,97 | 8.304.128 | 7,92 | 3 |
+| D2 | 18,33 | 5.407.744 | 5,16 | 14 |
+
+Yerel boyut Docker’ın `Size` alanından, TAR boyutu 22 Aralık 2026 tekrarında `docker save` ile oluşturulan dosyanın bayt uzunluğundan alınmıştır. MiB değerleri için her iki sayı da 1.048.576’ya bölünmüştür. A2’den D2’ye geçişte yerel boyut %23,52, TAR boyutu %34,88 azalmıştır. Bu oranlar ağ trafiğini, başlatma süresini veya fatura tutarını ölçmez.
+
+CSV’deki `archive_sha256` arşivin tamamına, `config_id` imaj yapılandırmasına, `image_id` Docker’daki imaja aittir. Gzip katman sayısı, arşivdeki `manifest.json` kaydının katman listesinden alınmıştır. Katmanların açılmış içerikleri çalıştırma kaydındaki özetlerle karşılaştırılmıştır. Ham TAR dosyaları yerel ortamda tutulur. Yeni dışa aktarımların dosya özeti ve boyutu değişebilir.
+
 ## Deneyi tekrarlama
 
 Docker BuildKit ve Linux konteynerleri etkin olmalıdır. Bash komutlarını depo kökünde çalıştırın. Hedef `linux/amd64`, Go sürümü 1.26.11 ve derleme ayarı `CGO_ENABLED=0` olarak seçildi. U1’in özgün Dockerfile’ında Ubuntu etiketi kullanıldığı için aşağıda derleme sırasında aynı digest sabitlenir.
