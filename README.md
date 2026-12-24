@@ -1,4 +1,4 @@
-# Docker imaj optimizasyonu ve güvenlik taramaları
+# Docker İmajlarında Çok Aşamalı Derleme ve Taban İmajı Seçiminin Boyut ve Güvenlik Bulguları Üzerindeki Etkisi
 
 **BIM 525 · Bulut Bilişim Mimarisi · Mehmet Tuğrul Kaan**
 
@@ -12,6 +12,12 @@ Bu deney, aynı Go HTTP servisinin dört imajında yerel imaj boyutunu ve Trivy 
 | [D2](docker/Dockerfile.d2) | Distroless Static Debian 12 | Çok aşamalı | 18,33 | 9 | 1 |
 
 Dört imajda da [Go servisi](main.go) `GET /health` isteğine HTTP 200 ve `ok` yanıtını verdi. Dört çalıştırılabilir dosyanın SHA-256 özetleri eşleşti. [Ölçüm kayıtları](measurements/) ilk deneydeki komutları ve imaj kimliklerini içerir. Aşağıdaki komutlar bu deponun dizin yapısına göre düzenlenmiştir.
+
+## Üç araştırma sorusunun sonuçları
+
+1. **Derleme yöntemi (U1 → U2).** Ubuntu 24.04 sabitken çok aşamalı derleme yerel boyutu %78,46 azalttı. Ham bulgu sayısı Trivy’de %63,26, Grype’ta %53,16 düştü. Derleyicinin, kaynak kodun ve önbelleğin ayrı ayrı katkısı ölçülmedi.
+2. **Çalışma tabanı (U2, A2, D2).** D2, U2’den %85,27 daha küçüktü. A2 ve D2 için Trivy dokuzar kayıt bildirdi. A2’de yedi yüksek ve iki orta düzey bulgu, D2’de dört yüksek, bir orta ve önem derecesi bilinmeyen dört bulgu vardı. Grype’ın tek kritik bulgusu A2’deydi. Daha küçük boyut tek başına daha düşük risk göstermez.
+3. **Tarayıcıların tutarlılığı.** CVE kümelerinde en yüksek Jaccard benzerliği U1’de (%90,91), ortak CVE’lerde en yüksek önem derecesi uyumu U2’de (%98,18) görüldü. A2’de 9 ve 8 ham bulguya karşılık yalnızca 3 ortak CVE vardı.
 
 ## Ölçümler
 
@@ -43,6 +49,17 @@ Jaccard benzerliği, iki aracın ortak bildirdiği benzersiz CVE sayısının bi
 
 D2’de Grype’ın `GO-2026-7052` kaydı Trivy’nin `CVE-2026-97047` kaydıyla eşleşti. Bu tek ortak bulguya Trivy Medium, Grype High verdi. Dört Debian DLA duyurusu CVE hesabının dışında kaldı. A2 ve D2’de ortak CVE sayıları düşük olduğundan tek bir kayıt bile oranı büyük ölçüde değiştirir.
 
+### Kimlik eşleştirme kuralının etkisi (Tablo IX)
+
+| İmaj | Ham kimlikler | GO eşleştirmesi sonrası tüm kimlikler | Yalnız CVE |
+|---|---:|---:|---:|
+| U1 | %86,54 | %90,91 | %90,91 |
+| U2 | %78,26 | %80,88 | %80,88 |
+| A2 | %22,22 | %37,50 | %37,50 |
+| D2 | %0,00 | %11,11 | %20,00 |
+
+D2’de ham kimliklerin kesişimi boştu (0/10). GO eşleştirmesiyle oran 1/9 oldu. Dört DLA kaydı dışarıda bırakılınca aynı ortak CVE için oran 1/5’e çıktı. Üç hesapta da aynı raporlar kullanıldı. Ana karşılaştırma ve Jaccard grafiği son sütuna dayanır.
+
 [Ayrıntılı karşılaştırma raporunu](reports/BIM525-Jaccard.html) indirip tarayıcıda açın. Aynı raporu Python 3.10 veya üstüyle depo kökünde yeniden oluşturmak için aşağıdaki komutu kullanın.
 
 ```bash
@@ -55,7 +72,7 @@ Yeni taramalar için ilk argüman olarak sekiz JSON dosyasının bulunduğu çal
 
 [Özet tablo](measurements/repeat-20261222T213139784067Z/summary.csv) · [Sekiz ham günlük](measurements/repeat-20261222T213139784067Z/)
 
-Bu klasör, 21.31.39 UTC’de başlayan ayrı bir tekrar ölçümüne aittir. [İlk ölçümün JSON raporları](reports/) korunmuştur. Dört imaj ve iki araç için CSV’deki sekiz satırın bulgu sayıları, önem dağılımları ve benzersiz birincil kimlik sayıları her iki ölçümün raporlarıyla eşleşmektedir.
+[U1](measurements/U1-olcum.txt) ve [U2](measurements/U2-olcum.txt) derleme kayıtları 22 Kasım 2026 tarihlidir. İmaj kimlikleri [dört imajın doğrulama kaydında](measurements/D2-olcum.txt) ve TAR ölçümlerinde karşılaştırılabilir. Güvenlik taramalarının tekrarı 22 Aralık 2026 saat 21:31:39 UTC’de başladı. Trivy veritabanının güncelleme saati 13:16:59, Grype veritabanının oluşturulma saati 06:20:55 UTC idi. [İlk ölçümün JSON raporları](reports/) korunmuştur. Dört imaj ve iki araç için CSV’deki sekiz satırın bulgu sayıları, önem dağılımları ve benzersiz birincil kimlik sayıları her iki ölçümün raporlarıyla eşleşmektedir.
 
 | İmaj | Trivy günlüğü | Grype günlüğü |
 |---|---|---|
@@ -83,9 +100,28 @@ Yerel boyut Docker’ın `Size` alanından, TAR boyutu 22 Aralık 2026 tekrarın
 
 CSV’deki `archive_sha256` arşivin tamamına, `config_id` imaj yapılandırmasına, `image_id` Docker’daki imaja aittir. Gzip katman sayısı, arşivdeki `manifest.json` kaydının katman listesinden alınmıştır. Katmanların açılmış içerikleri çalıştırma kaydındaki özetlerle karşılaştırılmıştır. Ham TAR dosyaları yerel ortamda tutulur. Yeni dışa aktarımların dosya özeti ve boyutu değişebilir.
 
+### Boyut ve ham bulgu sayılarındaki azalma (Tablo VII)
+
+| Geçiş | Yerel | TAR | Trivy | Grype |
+|---|---:|---:|---:|---:|
+| U1 → U2 | %78,46 | %72,76 | %63,26 | %53,16 |
+| U2 → A2 | %80,74 | %75,91 | %90,72 | %92,79 |
+| U2 → D2 | %85,27 | %84,31 | %90,72 | %99,10 |
+| A2 → D2 | %23,52 | %34,88 | %0,00 | %87,50 |
+| U1 → D2 | %96,83 | %95,73 | %96,59 | %99,58 |
+
+Her sütunda azalma `100 × (ilk − son) / ilk` ile hesaplandı. Boyutlarda yuvarlanmamış bayt değerleri kullanıldı. U1 → D2 geçişinde hem derleme yöntemi hem çalışma tabanı değişti.
+
+## Kapsam ve sınırlılıklar
+
+- Deney tek Go servisiyle `linux/amd64` üzerinde yapıldı. Tek ve çok aşamalı derleme yalnız Ubuntu’da karşılaştırıldı.
+- İki tarayıcı aynı statik TAR arşivini inceledi. Çalışma sırasında eklenen paketler, açıkların fiilî riski ve tarayıcıların tespit doğruluğu test edilmedi. Veritabanı güncellemeleri aynı imajın sonuçlarını değiştirebilir.
+- D2’de %0 önem uyumu tek ortak CVE’ye dayanır. Bu oran tüm Distroless imajlarına genellenemez.
+- Depolama ve aktarım ücretleri, indirme ve uygulamanın hazır olma süreleri ölçülmedi. Önbellekteki katmanlar tekrar kullanılabildiği için TAR boyutu doğrudan ağ trafiğini göstermez.
+
 ## Deneyi tekrarlama
 
-Docker BuildKit ve Linux konteynerleri etkin olmalıdır. Bash komutlarını depo kökünde çalıştırın. Hedef `linux/amd64`, Go sürümü 1.26.11 ve derleme ayarı `CGO_ENABLED=0` olarak seçildi. U1’in özgün Dockerfile’ında Ubuntu etiketi kullanıldığı için aşağıda derleme sırasında aynı digest sabitlenir.
+Docker BuildKit ve Linux konteynerleri etkin olmalıdır. Bash komutlarını depo kökünde çalıştırın. Hedef `linux/amd64`, Go sürümü 1.26.11 ve derleme ayarı `CGO_ENABLED=0` olarak seçildi. Dockerfile’ların varsayılan Go sürümü 1.26.0 olduğundan deney sürümünü elde etmek için aşağıdaki `--build-arg GO_VERSION=1.26.11` seçeneğini koruyun. U1’in özgün Dockerfile’ında Ubuntu etiketi kullanıldığı için aşağıda derleme sırasında aynı digest sabitlenir.
 
 ```bash
 set -e
@@ -110,6 +146,7 @@ for tag in u1 u2 a2 d2; do
   cid=$(docker run -d --rm -p 127.0.0.1::8080 "$image")
   trap 'docker stop "$cid" >/dev/null' EXIT
   addr=$(docker port "$cid" 8080/tcp)
+  curl -fsS --retry 5 --retry-connrefused "http://$addr/"
   curl -fsSi --retry 5 --retry-connrefused "http://$addr/health"
   docker cp "$cid:/app/server" "rerun/$tag-server"
   sha256sum "rerun/$tag-server"
