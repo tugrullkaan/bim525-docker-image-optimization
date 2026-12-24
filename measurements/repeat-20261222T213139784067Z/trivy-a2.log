@@ -1,0 +1,8 @@
+2026-12-22T21:37:03Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-22T21:37:03Z	INFO	Detected OS	family="alpine" version="3.21.10"
+2026-12-22T21:37:03Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.21" repository="3.21" pkg_num=15
+2026-12-22T21:37:03Z	INFO	Number of language-specific files	num=1
+2026-12-22T21:37:03Z	INFO	[gobinary] Detecting vulnerabilities...
+2026-12-22T21:37:03Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
+2026-12-22T21:37:03Z	WARN	This OS version is no longer supported by the distribution	family="alpine" version="3.21.10"
+2026-12-22T21:37:03Z	WARN	The vulnerability detection may be insufficient because security updates are not provided

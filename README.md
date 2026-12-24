@@ -51,6 +51,23 @@ python jaccard.py reports karsilastirma.html
 
 Yeni taramalar için ilk argüman olarak sekiz JSON dosyasının bulunduğu çalışma klasörünü verin.
 
+## 22 Aralık 2026 tarihli tekrar ölçümü
+
+[Özet tablo](measurements/repeat-20261222T213139784067Z/summary.csv) · [Sekiz ham günlük](measurements/repeat-20261222T213139784067Z/)
+
+Bu klasör, 21.31.39 UTC’de başlayan ayrı bir tekrar ölçümüne aittir. [İlk ölçümün JSON raporları](reports/) korunmuştur. Dört imaj ve iki araç için CSV’deki sekiz satırın bulgu sayıları, önem dağılımları ve benzersiz birincil kimlik sayıları her iki ölçümün raporlarıyla eşleşmektedir.
+
+| İmaj | Trivy günlüğü | Grype günlüğü |
+|---|---|---|
+| U1 | [trivy-u1.log](measurements/repeat-20261222T213139784067Z/trivy-u1.log) | [grype-u1.log](measurements/repeat-20261222T213139784067Z/grype-u1.log) |
+| U2 | [trivy-u2.log](measurements/repeat-20261222T213139784067Z/trivy-u2.log) | [grype-u2.log](measurements/repeat-20261222T213139784067Z/grype-u2.log) |
+| A2 | [trivy-a2.log](measurements/repeat-20261222T213139784067Z/trivy-a2.log) | [grype-a2.log](measurements/repeat-20261222T213139784067Z/grype-a2.log) |
+| D2 | [trivy-d2.log](measurements/repeat-20261222T213139784067Z/trivy-d2.log) | [grype-d2.log](measurements/repeat-20261222T213139784067Z/grype-d2.log) |
+
+Grype’ın U1, U2 ve D2 günlükleri sıfır bayttır. Bu üç dosya özgün hâliyle saklandı. Boş günlük, sıfır bulgu anlamına gelmez. A2 günlüklerinde her iki araç da Alpine sürümünün destek süresinin sona erdiğini bildirir.
+
+CSV’deki `unique_cves` yalnızca birincil CVE kimliklerini sayar. Jaccard hesabında tek bir CVE’ye karşılık gelen GO kimlikleri de eşleştirilir. Örneğin D2 için Grype satırında bir bulgu ve sıfır birincil CVE vardır. Eşleştirme sonrasında bir ortak CVE elde edilir.
+
 ## Deneyi tekrarlama
 
 Docker BuildKit ve Linux konteynerleri etkin olmalıdır. Bash komutlarını depo kökünde çalıştırın. Hedef `linux/amd64`, Go sürümü 1.26.11 ve derleme ayarı `CGO_ENABLED=0` olarak seçildi. U1’in özgün Dockerfile’ında Ubuntu etiketi kullanıldığı için aşağıda derleme sırasında aynı digest sabitlenir.
